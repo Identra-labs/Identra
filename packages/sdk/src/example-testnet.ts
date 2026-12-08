@@ -71,6 +71,7 @@ async function main(): Promise<void> {
 
   // eslint-disable-next-line no-console
   console.log("Proofs valid:", result.proofsValid);
+  // eslint-disable-next-line no-console
   console.log("Accepted:", result.accepted);
   // eslint-disable-next-line no-console
   console.log("Status:", result.status);

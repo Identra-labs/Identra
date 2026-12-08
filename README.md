@@ -34,15 +34,15 @@ See [docs/LIMITATIONS.md](docs/LIMITATIONS.md) for the full list.
 ## Prior art
 
 This is a crowded space. See [docs/PRIOR_ART.md](docs/PRIOR_ART.md) for what
-other tools do and how Identra differs.
+other projects do and how Identra differs.
 
 ## Getting started (testnet quickstart)
 
-> **Pre-requisites:** Rust 1.93.0 via rustup, Node.js 26.13.0, stellar-cli 30.0.1.
-> This quickstart has not been run end-to-end on testnet or on Windows.
-> All steps follow the official Stellar documentation. Report any issue.
+> **Prerequisites:** Rust 1.93.0 via rustup, Node.js 26.13.0, and stellar-cli 30.0.1.
+> This flow was run on Stellar Testnet on 2026-12-08. See
+> [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md) for the resulting IDs and outputs.
 
-### 1. Install tools
+### 1. Install prerequisites
 
 ```bash
 # Rust (if not already installed)
@@ -52,15 +52,14 @@ rustup target add wasm32v1-none
 # stellar-cli
 cargo install --locked stellar-cli --version 30.0.1
 
-# Node.js: download v26.13.0 from https://nodejs.org
-# Then install npm dependencies:
-npm install
+# Install the pinned npm dependency tree:
+npm ci
 ```
 
 ### 2. Configure testnet network
 
 ```bash
-stellar network add --global testnet \
+stellar network add testnet \
   --rpc-url https://soroban-testnet.stellar.org \
   --network-passphrase "Test SDF Network ; September 2015"
 ```
@@ -68,14 +67,9 @@ stellar network add --global testnet \
 ### 3. Create named identities
 
 ```bash
-stellar keys generate --global admin
-stellar keys generate --global issuer1
-stellar keys generate --global holder1
-
-# Fund each on testnet (Friendbot)
-stellar keys fund admin --network testnet
-stellar keys fund issuer1 --network testnet
-stellar keys fund holder1 --network testnet
+stellar keys generate admin --network testnet --fund
+stellar keys generate issuer1 --network testnet --fund
+stellar keys generate holder1 --network testnet --fund
 ```
 
 ### 4. Build and deploy the contracts
@@ -86,13 +80,13 @@ stellar contract build
 # Deploy identity-registry
 stellar contract deploy \
   --wasm target/wasm32v1-none/release/identity_registry.wasm \
-  --source admin --network testnet \
+  --source-account admin --network testnet \
   > /tmp/identity_registry_id.txt
 
 # Deploy credential-registry
 stellar contract deploy \
   --wasm target/wasm32v1-none/release/credential_registry.wasm \
-  --source admin --network testnet \
+  --source-account admin --network testnet \
   > /tmp/credential_registry_id.txt
 
 export IDENTITY_ID=$(cat /tmp/identity_registry_id.txt)
@@ -103,12 +97,12 @@ export CRED_ID=$(cat /tmp/credential_registry_id.txt)
 
 ```bash
 stellar contract invoke --id $IDENTITY_ID \
-  --source admin --network testnet \
-  -- init --admin $(stellar keys address admin)
+  --source-account admin --network testnet --send=yes -- \
+  init --admin $(stellar keys address admin)
 
 stellar contract invoke --id $CRED_ID \
-  --source admin --network testnet \
-  -- init --admin $(stellar keys address admin)
+  --source-account admin --network testnet --send=yes -- \
+  init --admin $(stellar keys address admin)
 ```
 
 ### 6. Register an identity and an issuer
@@ -118,15 +112,15 @@ stellar contract invoke --id $CRED_ID \
 HASH=$(node -e "const c=require('crypto');console.log(c.createHash('sha256').update('my-metadata').digest('hex'))")
 
 stellar contract invoke --id $IDENTITY_ID \
-  --source holder1 --network testnet \
-  -- create_identity \
+  --source-account holder1 --network testnet --send=yes -- \
+  create_identity \
   --owner $(stellar keys address holder1) \
   --metadata_hash $HASH
 
 # Admin approves issuer1
 stellar contract invoke --id $CRED_ID \
-  --source admin --network testnet \
-  -- add_issuer --issuer $(stellar keys address issuer1)
+  --source-account admin --network testnet --send=yes -- \
+  add_issuer --issuer $(stellar keys address issuer1)
 ```
 
 ### 7. Register a schema and issue a credential
@@ -135,29 +129,16 @@ stellar contract invoke --id $CRED_ID \
 SCHEMA_HASH=$(node -e "const c=require('crypto');console.log(c.createHash('sha256').update('schema-v1').digest('hex'))")
 
 stellar contract invoke --id $CRED_ID \
-  --source issuer1 --network testnet \
-  -- register_schema \
+  --source-account issuer1 --network testnet --send=yes -- \
+  register_schema \
   --caller $(stellar keys address issuer1) \
   --version 1 --schema_hash $SCHEMA_HASH
 
-# Build a salted Merkle tree and get the root (using the SDK)
-node -e "
-const {buildTree,toHex,randomSalt} = require('./packages/sdk/dist/index.js');
-const claims = [
-  {key:'age_over_18',value:'true',salt:randomSalt()},
-  {key:'country',value:'NG',salt:randomSalt()}
-];
-buildTree(claims).then(t => {
-  console.log('ROOT:' + toHex(t.root));
-  // Save claims+salts securely off-chain for the holder
-});
-"
-
-# Issue the credential (replace ROOT and EXPIRY)
+# Issue the credential with the root produced by the SDK.
 EXPIRY=$(date -d '+1 year' +%s 2>/dev/null || date -v+1y +%s)
 stellar contract invoke --id $CRED_ID \
-  --source issuer1 --network testnet \
-  -- issue \
+  --source-account issuer1 --network testnet --send=yes -- \
+  issue \
   --issuer $(stellar keys address issuer1) \
   --subject $(stellar keys address holder1) \
   --schema_id 1 \
@@ -167,9 +148,11 @@ stellar contract invoke --id $CRED_ID \
 
 ### 8. Verify a selective disclosure
 
-```bash
-node packages/sdk/src/example-testnet.ts
-```
+Use the saved claims and presentation format in
+[examples/demo](examples/demo), then fetch `get_credential` and `status` with
+the CLI and pass those real values to `verifyDisclosure`. The SDK deliberately
+does not read the chain itself; the verified testnet read and SDK result are
+recorded in [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md).
 
 ## Project structure
 

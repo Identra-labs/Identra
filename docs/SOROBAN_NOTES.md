@@ -105,7 +105,7 @@ pub enum Error {
 
 ---
 
-## 6. SHA-256 in the contract environment
+## 6. SHA-256 in the contract runtime
 
 ```rust
 // Returns BytesN<32>
