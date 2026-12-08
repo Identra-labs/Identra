@@ -1,0 +1,43 @@
+{
+  "format": "identra-presentation-v1",
+  "credential_id": 1,
+  "claims_root": "641e90a5caef474b0d6aa3fdc951775b5674dddde0963db17fe1b36ba3d37c21",
+  "revealed_claims": {
+    "age_over_18": "FAKE-TRUE-ONLY",
+    "country": "FAKE-NG-ONLY"
+  },
+  "salts": {
+    "age_over_18": "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff",
+    "country": "102132435465768798a9bacbdcedfe0f102132435465768798a9bacbdcedfe0f"
+  },
+  "proofs": {
+    "age_over_18": [
+      {
+        "sibling": "04e39cfc4575246e2e224302647c344c2e0194b4362d3d5785e81ded7af9bfba",
+        "is_left": false
+      },
+      {
+        "sibling": "f86923819c958d694a6f60e7d23819b634860dc4c05e4d7ce27fefbd7b0c080a",
+        "is_left": false
+      },
+      {
+        "sibling": "d6600fa47e8269fcfcdb27e03322a23118df31f9eed1acc9745a31208661e045",
+        "is_left": false
+      }
+    ],
+    "country": [
+      {
+        "sibling": "06a72eedee75cb5c159731162268cb2ec1dc46ed0eb97c5c88a25fe0eafe23d2",
+        "is_left": true
+      },
+      {
+        "sibling": "f86923819c958d694a6f60e7d23819b634860dc4c05e4d7ce27fefbd7b0c080a",
+        "is_left": false
+      },
+      {
+        "sibling": "d6600fa47e8269fcfcdb27e03322a23118df31f9eed1acc9745a31208661e045",
+        "is_left": false
+      }
+    ]
+  }
+}

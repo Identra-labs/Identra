@@ -1,0 +1,32 @@
+{
+  "format": "identra-demo-claims-v1",
+  "schema_id": 1,
+  "claims_root": "641e90a5caef474b0d6aa3fdc951775b5674dddde0963db17fe1b36ba3d37c21",
+  "claims": [
+    {
+      "key": "age_over_18",
+      "value": "FAKE-TRUE-ONLY",
+      "salt": "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
+    },
+    {
+      "key": "country",
+      "value": "FAKE-NG-ONLY",
+      "salt": "102132435465768798a9bacbdcedfe0f102132435465768798a9bacbdcedfe0f"
+    },
+    {
+      "key": "membership",
+      "value": "FAKE-DEMO-ONLY",
+      "salt": "2031425364758697a8b9cadbecfd0e1f2031425364758697a8b9cadbecfd0e1f"
+    },
+    {
+      "key": "name",
+      "value": "FAKE-ALICE-ONLY",
+      "salt": "30415263748596a7b8c9daebfc0d1e2f30415263748596a7b8c9daebfc0d1e2f"
+    },
+    {
+      "key": "region",
+      "value": "FAKE-LAGOS-ONLY",
+      "salt": "405162738495a6b7c8d9eafb0c1d2e3f405162738495a6b7c8d9eafb0c1d2e3f"
+    }
+  ]
+}
