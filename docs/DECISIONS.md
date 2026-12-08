@@ -14,7 +14,7 @@ as a GitHub org or crate as of November 2026.
 
 - **Pinned in:** `rust-toolchain.toml`
 - **Source:** https://crates.io/crates/stellar-cli (version 30.0.1, field `rust_version: "1.93.0"`)
-- **Rationale:** stellar-cli 30.0.1 is the minimum build tool required for
+- **Rationale:** stellar-cli 30.0.1 is the minimum build dependency required for
   soroban-sdk ≥ 28 (see below). Its minimum Rust version is 1.93.0, which is
   higher than soroban-sdk 29.0.1's own minimum (1.91.0), so 1.93.0 is the
   controlling floor.
@@ -99,5 +99,5 @@ as a GitHub org or crate as of November 2026.
 
 `set_identity_registry` and the `IdentityRegistry` storage key have been
 removed from `credential-registry`. The function added complexity without a
-testable implementation path (stellar-cli was unavailable to build the wasm).
-If cross-contract subject verification is needed, it is a roadmap item.
+testable implementation path. If cross-contract subject verification is
+needed, it is a roadmap item.
